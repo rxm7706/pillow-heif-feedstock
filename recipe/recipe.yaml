@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
 schema_version: 1
 
 context:
@@ -9,8 +10,10 @@ package:
   version: ${{ version }}
 
 source:
-  url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/pillow_heif-${{ version }}.tar.gz
+  url: https://files.pythonhosted.org/packages/source/p/pillow-heif/pillow_heif-${{ version }}.tar.gz
   sha256: 8a13d15106c9dbbd66a65966edee2ee0de3950c18dc3ea42912442cda803ea4c
+  patches:
+    - patches/0001-do-not-add-host-usr-include-dirs.patch
 
 build:
   number: 0
@@ -18,9 +21,9 @@ build:
     - match(python, "<3.10")
   script:
     - if: win
-      then:
-        - if not exist "%LIBRARY_LIB%\libheif.lib" copy "%LIBRARY_LIB%\heif.lib" "%LIBRARY_LIB%\libheif.lib"
-        - set "MSYS2_PREFIX=%LIBRARY_PREFIX%"
+      then: if not exist "%LIBRARY_LIB%\libheif.lib" copy "%LIBRARY_LIB%\heif.lib" "%LIBRARY_LIB%\libheif.lib"
+    - if: win
+      then: set "MSYS2_PREFIX=%LIBRARY_PREFIX%"
     - python -m pip install . -vv --no-deps --no-build-isolation
     - if: win
       then: if exist "%LIBRARY_LIB%\libheif.lib" del "%LIBRARY_LIB%\libheif.lib"
